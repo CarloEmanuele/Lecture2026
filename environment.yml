@@ -7,5 +7,7 @@ dependencies:
   - pandas
   - scipy
   - matplotlib
+  - scikit-image
+  - scikit-learn
   - jupyter
   - ipykernel

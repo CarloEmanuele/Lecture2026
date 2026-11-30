@@ -17,7 +17,10 @@ Lecture2026/
 │   ├── e18_mouse_brain_counts.npz
 │   ├── e18_mouse_brain_genes.csv
 │   ├── visiumhd_mouse_brain_cortex_2um.npz
-│   └── visiumhd_mouse_brain_gene_means.csv
+│   ├── visiumhd_mouse_brain_gene_means.csv
+│   ├── bbbc039_nuclei.npz
+│   ├── human_mitosis.npz
+│   └── bloodmnist_64_subset.npz
 ├── Lecture1/
 │   ├── exercises_eda.ipynb
 │   └── solutions_eda.ipynb
@@ -29,34 +32,68 @@ Lecture2026/
 │   ├── exercises_sampling.ipynb
 │   ├── solutions_sampling.ipynb
 │   └── PLAN.md
+├── Lecture4/
+│   ├── exercises_image_filters.ipynb
+│   ├── solutions_image_filters.ipynb
+│   └── PLAN.md
+├── Lecture5/
+│   ├── exercises_segmentation.ipynb
+│   ├── solutions_segmentation.ipynb
+│   └── PLAN.md
 └── environment.yml
 ```
 
 ## Getting started
 
-You need Python 3 with `numpy`, `pandas`, `scipy`, `matplotlib` and Jupyter. The recommended way is a
-conda (or mamba) environment, created from [environment.yml](environment.yml):
+You need Python 3 with `numpy`, `pandas`, `scipy`, `matplotlib`, `scikit-image`, `scikit-learn` and Jupyter.
+The recommended way is an environment created from [environment.yml](environment.yml) with **micromamba**
+(a small, fast, single-file version of conda), or with conda/mamba if you already have them.
+
+### Option A — micromamba (recommended on a laptop)
+
+**1. Install micromamba** (once).
 
 ```bash
-# with conda (Miniconda / Anaconda / Miniforge)
-conda env create -f environment.yml
+# Linux and macOS (also inside WSL on Windows)
+"${SHELL}" <(curl -L micro.mamba.pm/install.sh)
+```
+
+Accept the defaults, then **close and reopen the terminal**. On Windows (PowerShell):
+
+```powershell
+Invoke-Expression ((Invoke-WebRequest -Uri https://micro.mamba.pm/install.ps1 -UseBasicParsing).Content)
+```
+
+Check that it works with `micromamba --version`.
+
+**2. Create the course environment** from the repository folder:
+
+```bash
+cd Lecture2026
+micromamba env create -f environment.yml
+micromamba activate lectures2026
+```
+
+**3. Later updates**: when `environment.yml` changes (for example when a new lecture adds a package):
+
+```bash
+micromamba env update -n lectures2026 -f environment.yml
+```
+
+**4. Optional, for Lecture 5, Exercise 5** — the deep-learning segmentation model Cellpose (CPU only, no GPU needed):
+
+```bash
+micromamba install -n lectures2026 -c conda-forge "cellpose=3.1" pytorch-cpu
+```
+
+### Option B — conda or mamba
+
+The same commands, with `conda` or `mamba` instead of `micromamba`:
+
+```bash
+conda env create -f environment.yml      # or: mamba env create -f environment.yml
 conda activate lectures2026
-
-# or, with mamba (same commands, faster)
-mamba env create -f environment.yml
-mamba activate lectures2026
-```
-
-To update an existing environment after `environment.yml` changes:
-
-```bash
-conda env update -f environment.yml --prune      # or: mamba env update -f environment.yml --prune
-```
-
-If you prefer to install the packages by hand in an environment you already have:
-
-```bash
-conda install -c conda-forge numpy pandas scipy matplotlib jupyter ipykernel
+conda env update -n lectures2026 -f environment.yml --prune
 ```
 
 ### Running the notebooks in VS Code
@@ -64,15 +101,22 @@ conda install -c conda-forge numpy pandas scipy matplotlib jupyter ipykernel
 1. Install the **Python** and **Jupyter** extensions (Microsoft).
 2. Open the repository folder (`File → Open Folder…`), then open a notebook.
 3. Click **Select Kernel** (top right) → **Python Environments…** → choose `lectures2026`.
-   If it does not appear, run `Python: Select Interpreter` from the command palette (`Ctrl+Shift+P`), pick
-   `lectures2026`, and reload the window.
+4. If it does not appear (common with micromamba), open the command palette (`Ctrl+Shift+P`), run
+   **Python: Select Interpreter** → **Enter interpreter path…** and paste the path of the environment's Python:
+   - Linux / macOS: `~/micromamba/envs/lectures2026/bin/python` (or `~/.local/share/mamba/envs/…`; find it
+     with `micromamba env list`);
+   - Windows: `%USERPROFILE%\micromamba\envs\lectures2026\python.exe`.
+
+   Then reload the window (`Developer: Reload Window`) and select the kernel again.
+
+If the **Python: Select Interpreter** command does not exist, the Python extension is not installed (step 1).
 
 VS Code runs a notebook with its own folder as the working directory, which is what the notebooks expect.
 
 ### Running the notebooks with Jupyter
 
 ```bash
-conda activate lectures2026
+micromamba activate lectures2026      # or: conda activate lectures2026
 jupyter notebook
 ```
 
@@ -151,6 +195,53 @@ Exercises:
 5. **Neighbouring bins are not independent** (simulation + Visium HD): false positives with bins as units; Moran's I.
 6. **How many cells do I need?**: sampling rare populations.
 7. **Population traps**: 7a compositional data, 7b cells vs organoids, 7c batch confounded with condition, 7d dissociation bias.
+
+Further reading for Lectures 2 and 3: [Single-cell best practices](https://www.sc-best-practices.org/).
+
+### Lecture 4 — Image analysis I: from pixels to filters
+
+A microscopy image is a measurement: a matrix of photon counts. Histograms, intensity transformations
+(stretch, gamma, log, histogram equalisation, CLAHE), photon noise (the same √λ as UMIs), spatial filters
+(convolution by hand, mean, Gaussian, median, Sobel, Laplacian), a first look at the frequency domain
+(spectrum, convolution theorem, notch filter for periodic noise) and acquisition traps.
+Teaching notes: [Lecture4/PLAN.md](Lecture4/PLAN.md).
+
+| Notebook | Content |
+|---|---|
+| [exercises_image_filters.ipynb](Lecture4/exercises_image_filters.ipynb) | Questions, decomposition trees and function stubs |
+| [solutions_image_filters.ipynb](Lecture4/solutions_image_filters.ipynb) | Reference solutions with comments and references |
+
+Exercises:
+
+1. **An image is a matrix of counts**: data type, bits used, histogram, display range.
+2. **Intensity transformations**: point operations and histogram equalisation built from the cumulative histogram.
+3. **Photons are counts too**: photon-limited imaging and SNR ≈ √λ.
+4. **Spatial filtering**: convolution by hand; which filter for which noise; the optimal amount of smoothing.
+5. **A first look at the frequency domain**: spectra, low-pass by FFT, removing periodic noise with a notch filter.
+6. **Image traps**: 6a measuring after display transformations, 6b saturation, 6c uneven illumination and flat-field correction.
+
+### Lecture 5 — Image analysis II: from pixels to objects
+
+Segmentation (Otsu by hand, connected components, watershed, the pre-trained deep-learning model Cellpose),
+object-level evaluation against a ground truth (IoU matching, precision, recall, F1), features and
+recognition (one nucleus or a clump; eight types of blood cells from hand-crafted features vs raw pixels).
+Teaching notes: [Lecture5/PLAN.md](Lecture5/PLAN.md).
+
+| Notebook | Content |
+|---|---|
+| [exercises_segmentation.ipynb](Lecture5/exercises_segmentation.ipynb) | Questions, decomposition trees and function stubs |
+| [solutions_segmentation.ipynb](Lecture5/solutions_segmentation.ipynb) | Reference solutions with comments and references |
+
+Exercises:
+
+1. **Thresholding: Otsu by hand**, compared with Li and triangle (Dice against the ground truth).
+2. **From a mask to objects**: cleaning, connected components, counting.
+3. **Splitting touching nuclei: the watershed**, and the effect of `min_distance`.
+4. **How good is a segmentation?** IoU matching, precision, recall and F1 on 8 images.
+5. **Cellpose** (optional, needs the extra install): the same evaluation for a pre-trained deep-learning model.
+6. **Measuring objects: one nucleus or a clump?** `regionprops` features and a simple rule.
+7. **Recognising blood cells**: random forest on raw pixels vs hand-crafted features; confusion matrix.
+8. **Evaluation traps**: 8a the IoU threshold decides the winner, 8b accuracy on a rare class.
 
 ## Datasets
 
@@ -262,6 +353,37 @@ removed. Used in Lecture 2.
 |---|---|
 | `visiumhd_mouse_brain_cortex_2um.npz` | A 1.7 × 1.7 mm crop (striatum → white matter → cortex → pia) at the native 2 µm bin size, 67 marker genes. Arrays: `data`, `indices`, `indptr`, `shape` (sparse CSR matrix bins × genes), `row`, `col` (bin position in the crop), `total_counts` (UMIs per bin over **all** genes), `genes`. Load with `np.load` |
 | `visiumhd_mouse_brain_gene_means.csv` | For every gene, the mean count per bin over the whole tissue at 2, 8 and 16 µm |
+
+### `bbbc039_nuclei.npz` — BBBC039, U2OS nuclei with ground truth
+
+8 of the 50 test images of the Broad Bioimage Benchmark Collection set **BBBC039** (Caicedo et al. 2019;
+Ljosa et al. 2012): fluorescence images of U2OS cell nuclei (Hoechst DNA stain), 520 × 696 pixels, 12-bit camera.
+The original masks colour touching nuclei differently; here they are converted to label images. Used in
+Lectures 4 and 5. Load with `np.load`.
+
+| Array | Content |
+|---|---|
+| `images` | 8 × 520 × 696, `uint16` |
+| `labels` | 8 × 520 × 696, ground truth: 0 = background, 1, 2, 3… = one integer per nucleus |
+| `names` | original file names |
+
+### `human_mitosis.npz` — nuclei in mitosis
+
+The `human_mitosis` example image of scikit-image (`skimage.data.human_mitosis`): fluorescence image of human
+cell nuclei, some in mitosis, 512 × 512, 8-bit. Used in Lecture 4. Array: `image`.
+
+### `bloodmnist_64_subset.npz` — blood cell types
+
+A balanced subset of **BloodMNIST** (MedMNIST v2, Yang et al. 2023; images from Acevedo et al. 2020, CC BY 4.0):
+64 × 64 colour images of single cells from peripheral blood smears, 8 classes (basophil, eosinophil,
+erythroblast, immature granulocyte, lymphocyte, monocyte, neutrophil, platelet). 100 images per class from the
+original training split and 40 per class from the original test split. Used in Lecture 5.
+
+| Array | Content |
+|---|---|
+| `train_images`, `test_images` | N × 64 × 64 × 3, `uint8` RGB |
+| `train_labels`, `test_labels` | class index 0–7 |
+| `classes` | class names, in index order |
 
 ## Author
 

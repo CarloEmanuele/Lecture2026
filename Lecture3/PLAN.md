@@ -39,6 +39,11 @@ sperimentale, che è il messaggio più pratico per chi farà esperimenti con gli
   validare i protocolli, cioè quanti organoidi e quanti batch (es. 4, 7).
 - **Nico, Lezione 3:** traiettorie (es. 3); composizione dei tipi cellulari dopo il clustering (es. 6–7).
 
+## Chiusura
+
+Alla fine della lezione si indica [Single-cell best practices](https://www.sc-best-practices.org/) (Heumos et al.,
+*Nat Rev Genet* 2023, con il libro online) come riferimento per proseguire con l'analisi single-cell e spaziale.
+
 ## Da decidere
 
 - Per il 2 si potrebbero usare i dati veri di BrainSpan invece della simulazione: richiede un download.
